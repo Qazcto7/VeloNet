@@ -20,8 +20,8 @@ Upstream [Krypton](https://github.com/astei/krypton) optimizes Minecraft's Netty
 
 VeloNet diverges significantly from upstream Krypton to provide modern mod-pack compatibility, eliminate off-heap native memory leaks, and harden the Netty pipeline across platforms:
 
-- **Eunomia `0.3.16+` & Universal Cooperative Mixins:**
-  - Verified zero-conflict compatibility with **Eunomia `0.3.16+26.3`** (custom payload injection, transport selection, and smoke-tested wire limits).
+- **Eunomia `0.3.17+` & Universal Cooperative Mixins:**
+  - Verified zero-conflict compatibility with **Eunomia `0.3.17+26.3`** (custom payload injection, transport selection, and smoke-tested wire limits).
   - Uses cooperative `@Inject(HEAD, cancellable = true)` hooks in `Varint21FrameDecoderMixin` (with higher priority than PacketFixer's default injector to skip unnecessary off-heap `helperBuf` allocations) and `Connection.createFrameEncoder` instead of destructive `@Overwrite`s, keeping vanilla bytecode intact for third-party mixins.
 - **ViaFabricPlus 5.1.4+ Pipeline Support:**
   - Automatically reorders Netty `compress` / `decompress` handlers around `via-decoder` / `via-encoder` and maintains ViaFabricPlus's `via-flow-control` (`NoReadFlowControlHandler`) ordering without disconnects.
