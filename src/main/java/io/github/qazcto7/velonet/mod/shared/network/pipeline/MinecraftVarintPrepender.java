@@ -1,7 +1,5 @@
 package io.github.qazcto7.velonet.mod.shared.network.pipeline;
 
-import com.velocitypowered.natives.encryption.JavaVelocityCipher;
-import com.velocitypowered.natives.util.Natives;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -16,7 +14,6 @@ import net.minecraft.network.VarInt;
 @ChannelHandler.Sharable
 public class MinecraftVarintPrepender extends MessageToMessageEncoder<ByteBuf> {
     public static final MinecraftVarintPrepender INSTANCE = new MinecraftVarintPrepender();
-    private static final boolean IS_JAVA_CIPHER = Natives.cipher.get() == JavaVelocityCipher.FACTORY;
     private static final int SMALL_PACKET_COALESCE_THRESHOLD = 128;
     private static final AttributeKey<Boolean> HAS_VIALEGACY = AttributeKey.valueOf("velonet:has_vialegacy");
 
@@ -49,7 +46,7 @@ public class MinecraftVarintPrepender extends MessageToMessageEncoder<ByteBuf> {
             int totalLength = varintLength + length;
             ByteBuf outBuf = viaLegacy
                     ? ctx.alloc().buffer(totalLength)
-                    : (IS_JAVA_CIPHER ? ctx.alloc().heapBuffer(totalLength) : ctx.alloc().directBuffer(totalLength));
+                    : ctx.alloc().directBuffer(totalLength);
             boolean added = false;
             try {
                 VarInt.write(outBuf, length);
@@ -66,7 +63,7 @@ public class MinecraftVarintPrepender extends MessageToMessageEncoder<ByteBuf> {
         }
 
         // Standard high-performance zero-copy scatter/gather write:
-        ByteBuf lenBuf = IS_JAVA_CIPHER ? ctx.alloc().heapBuffer(varintLength) : ctx.alloc().directBuffer(varintLength);
+        ByteBuf lenBuf = ctx.alloc().directBuffer(varintLength);
         boolean addedLen = false;
         boolean retainedMsg = false;
         try {

@@ -7,7 +7,7 @@
   ],
   "version": "${version}",
   "name": "VeloNet",
-  "description": "An independent Fabric network stack optimization mod forked from Krypton, featuring ViaFabricPlus 5.1.4+, PacketFixer, e4mc, and Eunomia 0.3.17+ compatibility.",
+  "description": "An independent Fabric network stack optimization mod forked from Krypton for Minecraft 26.4, featuring ViaFabricPlus, PacketFixer 3.3.7+, e4mc, and Eunomia compatibility.",
   "authors": [
     "Kazim"
   ],
@@ -38,7 +38,7 @@
   ],
   "accessWidener": "velonet.accesswidener",
   "depends": {
-    "fabricloader": ">=0.18.4",
-    "minecraft": ">=26.3 <26.4"
+    "fabricloader": ">=0.19.5",
+    "minecraft": ">=26.4 <26.5"
   }
 }

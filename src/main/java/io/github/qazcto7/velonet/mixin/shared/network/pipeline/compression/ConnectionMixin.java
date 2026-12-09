@@ -31,68 +31,13 @@ public class ConnectionMixin {
     private Channel channel;
 
     @Inject(method = "setupCompression", at = @At("HEAD"), cancellable = true)
-    public void setupCompression(int threshold, boolean validateDecompressed, CallbackInfo ci) {
+    public void velonet$setupCompression(int threshold, boolean validateDecompressed, CallbackInfo ci) {
         if (this.channel == null) {
             ci.cancel();
             return;
         }
-
-        ChannelPipeline pipeline = this.channel.pipeline();
-
-        if (threshold >= 0) {
-            boolean added = false;
-            boolean updated = false;
-            ChannelHandler decompressHandler = pipeline.get("decompress");
-            if (decompressHandler instanceof VeloNetCompressDecoder kryptonDecoder) {
-                kryptonDecoder.setThreshold(threshold, validateDecompressed);
-                updated = true;
-            } else {
-                if (decompressHandler != null) {
-                    pipeline.remove("decompress");
-                }
-                installCompressorHandler(
-                        pipeline,
-                        "splitter",
-                        "decompress",
-                        compressor -> new VeloNetCompressDecoder(threshold, validateDecompressed, compressor)
-                );
-                added = true;
-            }
-
-            ChannelHandler compressHandler = pipeline.get("compress");
-            if (compressHandler instanceof VeloNetCompressEncoder kryptonEncoder) {
-                kryptonEncoder.setThreshold(threshold);
-                updated = true;
-            } else {
-                if (compressHandler != null) {
-                    pipeline.remove("compress");
-                }
-                installCompressorHandler(
-                        pipeline,
-                        "prepender",
-                        "compress",
-                        compressor -> new VeloNetCompressEncoder(threshold, compressor)
-                );
-                added = true;
-            }
-
-            // Ensure pipeline ordering is 100% correct relative to ViaFabricPlus handlers
-            reorderForViaFabricPlus(pipeline);
-
-            // Fire pipeline events for ViaFabricPlus and any listeners.
-            // Guard COMPRESSION_ENABLED when ViaFabricPlus is present on connections without Via handlers
-            // (e.g. LAN server connections), since ViaFabricPlus's integration MixinConnection calls
-            // ViaChannelInitializer.reorderPipeline() without checking for via-decoder/via-encoder.
-            if (updated) {
-                pipeline.fireUserEventTriggered(KryptonPipelineEvent.COMPRESSION_THRESHOLD_UPDATED);
-            }
-            if (added) {
-                boolean hasViaHandlers = pipeline.context("via-decoder") != null && pipeline.context("via-encoder") != null;
-                if (!HAS_VIAFABRICPLUS || hasViaHandlers) {
-                    pipeline.fireUserEventTriggered(KryptonPipelineEvent.COMPRESSION_ENABLED);
-                }
-            }
-        } else {
+        if (threshold < 0) {
+            ChannelPipeline pipeline = this.channel.pipeline();
             if (pipeline.context("decompress") != null) {
                 pipeline.remove("decompress");
             }
@@ -100,9 +45,87 @@ public class ConnectionMixin {
                 pipeline.remove("compress");
             }
             pipeline.fireUserEventTriggered(KryptonPipelineEvent.COMPRESSION_DISABLED);
+            ci.cancel();
+        }
+        // When threshold >= 0, let vanilla delegate to setupInboundCompression + setupOutboundCompression.
+    }
+
+    @Inject(method = "setupInboundCompression", at = @At("HEAD"), cancellable = true)
+    public void velonet$setupInboundCompression(int threshold, boolean validateDecompressed, CallbackInfo ci) {
+        ci.cancel();
+        if (this.channel == null) {
+            return;
         }
 
+        ChannelPipeline pipeline = this.channel.pipeline();
+        boolean added = false;
+        boolean updated = false;
+        ChannelHandler decompressHandler = pipeline.get("decompress");
+        if (decompressHandler instanceof VeloNetCompressDecoder kryptonDecoder) {
+            kryptonDecoder.setThreshold(threshold, validateDecompressed);
+            updated = true;
+        } else {
+            if (decompressHandler != null) {
+                pipeline.remove("decompress");
+            }
+            installCompressorHandler(
+                    pipeline,
+                    "splitter",
+                    "decompress",
+                    compressor -> new VeloNetCompressDecoder(threshold, validateDecompressed, compressor)
+            );
+            added = true;
+        }
+
+        reorderForViaFabricPlus(pipeline);
+        fireCompressionPipelineEvents(pipeline, added, updated);
+    }
+
+    @Inject(method = "setupOutboundCompression", at = @At("HEAD"), cancellable = true)
+    public void velonet$setupOutboundCompression(int threshold, CallbackInfo ci) {
         ci.cancel();
+        if (this.channel == null) {
+            return;
+        }
+
+        ChannelPipeline pipeline = this.channel.pipeline();
+        boolean added = false;
+        boolean updated = false;
+        ChannelHandler compressHandler = pipeline.get("compress");
+        if (compressHandler instanceof VeloNetCompressEncoder kryptonEncoder) {
+            kryptonEncoder.setThreshold(threshold);
+            updated = true;
+        } else {
+            if (compressHandler != null) {
+                pipeline.remove("compress");
+            }
+            installCompressorHandler(
+                    pipeline,
+                    "prepender",
+                    "compress",
+                    compressor -> new VeloNetCompressEncoder(threshold, compressor)
+            );
+            added = true;
+        }
+
+        reorderForViaFabricPlus(pipeline);
+        fireCompressionPipelineEvents(pipeline, added, updated);
+    }
+
+    @Unique
+    private static void fireCompressionPipelineEvents(ChannelPipeline pipeline, boolean added, boolean updated) {
+        if (updated) {
+            pipeline.fireUserEventTriggered(KryptonPipelineEvent.COMPRESSION_THRESHOLD_UPDATED);
+        }
+        if (added && pipeline.context("decompress") != null && pipeline.context("compress") != null) {
+            // Guard COMPRESSION_ENABLED when ViaFabricPlus is present on connections without Via handlers
+            // (e.g. LAN server connections), since ViaFabricPlus's integration MixinConnection calls
+            // ViaChannelInitializer.reorderPipeline() without checking for via-decoder/via-encoder.
+            boolean hasViaHandlers = pipeline.context("via-decoder") != null && pipeline.context("via-encoder") != null;
+            if (!HAS_VIAFABRICPLUS || hasViaHandlers) {
+                pipeline.fireUserEventTriggered(KryptonPipelineEvent.COMPRESSION_ENABLED);
+            }
+        }
     }
 
     @Unique

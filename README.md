@@ -1,6 +1,6 @@
 # VeloNet ⚡
 
-**VeloNet** *(formerly known as KryptonPlus)* is an independent, unofficial fork of [Krypton](https://github.com/astei/krypton) by Andrew Steinborn (`tuxed`) for **Minecraft 26.3 (Fabric)**, powered by [PaperMC Velocity](https://github.com/PaperMC/Velocity) networking natives.
+**VeloNet** *(formerly known as KryptonPlus)* is an independent, unofficial fork of [Krypton](https://github.com/astei/krypton) by Andrew Steinborn (`tuxed`) for **Minecraft 26.4 (Fabric)** *(see branch `26.3` for Minecraft 26.3)*, powered by [PaperMC Velocity](https://github.com/PaperMC/Velocity) networking natives.
 
 > **Disclaimer:** VeloNet is an independent community fork and is **not affiliated with, sponsored by, or endorsed by** Andrew Steinborn (`tuxed`) or the original Krypton project.
 
@@ -50,8 +50,8 @@ VeloNet diverges significantly from upstream Krypton to provide modern mod-pack 
 
 | Requirement | Details |
 | --- | --- |
-| **Mod Loader** | Fabric (`Fabric Loader >= 0.18.4`) |
-| **Minecraft** | `26.3` |
+| **Mod Loader** | Fabric (`Fabric Loader >= 0.19.5`) |
+| **Minecraft** | `26.4` *(branch `26.3` for `26.3`)* |
 | **Java** | `Java 25+` |
 | **Dependencies** | None *(Fabric API is **not** required)* |
 | **Environment** | Client & Server *(Singleplayer, Multiplayer, Dedicated Servers)* |
