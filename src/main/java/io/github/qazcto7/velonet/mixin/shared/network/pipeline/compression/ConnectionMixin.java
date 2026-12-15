@@ -38,13 +38,18 @@ public class ConnectionMixin {
         }
         if (threshold < 0) {
             ChannelPipeline pipeline = this.channel.pipeline();
+            boolean removed = false;
             if (pipeline.context("decompress") != null) {
                 pipeline.remove("decompress");
+                removed = true;
             }
             if (pipeline.context("compress") != null) {
                 pipeline.remove("compress");
+                removed = true;
             }
-            pipeline.fireUserEventTriggered(KryptonPipelineEvent.COMPRESSION_DISABLED);
+            if (removed) {
+                pipeline.fireUserEventTriggered(KryptonPipelineEvent.COMPRESSION_DISABLED);
+            }
             ci.cancel();
         }
         // When threshold >= 0, let vanilla delegate to setupInboundCompression + setupOutboundCompression.
@@ -58,11 +63,21 @@ public class ConnectionMixin {
         }
 
         ChannelPipeline pipeline = this.channel.pipeline();
+        if (threshold < 0) {
+            if (pipeline.context("decompress") != null) {
+                pipeline.remove("decompress");
+                if (pipeline.context("compress") == null) {
+                    pipeline.fireUserEventTriggered(KryptonPipelineEvent.COMPRESSION_DISABLED);
+                }
+            }
+            return;
+        }
+
         boolean added = false;
         boolean updated = false;
         ChannelHandler decompressHandler = pipeline.get("decompress");
-        if (decompressHandler instanceof VeloNetCompressDecoder kryptonDecoder) {
-            kryptonDecoder.setThreshold(threshold, validateDecompressed);
+        if (decompressHandler instanceof VeloNetCompressDecoder velonetDecoder) {
+            velonetDecoder.setThreshold(threshold, validateDecompressed);
             updated = true;
         } else {
             if (decompressHandler != null) {
@@ -89,11 +104,21 @@ public class ConnectionMixin {
         }
 
         ChannelPipeline pipeline = this.channel.pipeline();
+        if (threshold < 0) {
+            if (pipeline.context("compress") != null) {
+                pipeline.remove("compress");
+                if (pipeline.context("decompress") == null) {
+                    pipeline.fireUserEventTriggered(KryptonPipelineEvent.COMPRESSION_DISABLED);
+                }
+            }
+            return;
+        }
+
         boolean added = false;
         boolean updated = false;
         ChannelHandler compressHandler = pipeline.get("compress");
-        if (compressHandler instanceof VeloNetCompressEncoder kryptonEncoder) {
-            kryptonEncoder.setThreshold(threshold);
+        if (compressHandler instanceof VeloNetCompressEncoder velonetEncoder) {
+            velonetEncoder.setThreshold(threshold);
             updated = true;
         } else {
             if (compressHandler != null) {

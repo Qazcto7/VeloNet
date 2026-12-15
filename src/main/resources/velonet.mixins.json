@@ -12,6 +12,7 @@
     "shared.network.pipeline.LegacyQueryHandlerMixin",
     "shared.network.pipeline.Varint21FrameDecoderMixin",
     "shared.network.pipeline.compression.ConnectionMixin",
+    "shared.network.pipeline.encryption.CipherBaseMixin",
     "shared.network.pipeline.prepender.ConnectionMixin"
   ],
   "injectors": {

@@ -47,14 +47,10 @@ public class VeloNetCompressEncoder extends CompressionEncoder {
             out.writeBytes(msg);
         } else {
             VarInt.write(out, uncompressedLength);
-            ByteBuf compatibleIn;
-            try {
-                compatibleIn = PipelineUtil.ensureCompatibleSingleBuffer(ctx.alloc(), this.compressor, msg);
-            } catch (Exception e) {
-                throw new EncoderException("Failed to ensure compatible buffer for compression", e);
-            }
+            ByteBuf compatibleIn = PipelineUtil.ensureCompatibleSingleBuffer(ctx.alloc(), this.compressor, msg);
             try {
                 this.compressor.deflate(compatibleIn, out);
+                msg.skipBytes(msg.readableBytes());
             } catch (Exception e) {
                 throw new EncoderException("Failed to deflate packet payload", e);
             } finally {
@@ -65,7 +61,15 @@ public class VeloNetCompressEncoder extends CompressionEncoder {
 
     @Override
     protected ByteBuf allocateBuffer(ChannelHandlerContext ctx, ByteBuf msg, boolean preferDirect) throws Exception {
-        int initialBufferSize = msg.readableBytes() + 32;
+        int readable = msg.readableBytes();
+        int initialBufferSize;
+        if (readable == 0 || readable < this.threshold) {
+            // Exact sizing avoids bumping small uncompressed packets into a larger Netty pooled slab.
+            initialBufferSize = readable + 1;
+        } else {
+            // Covers worst-case zlib stored-block expansion (~5 bytes per 16 KiB) + header/trailer + VarInt length.
+            initialBufferSize = readable + (readable >>> 12) + 32;
+        }
         return MoreByteBufUtils.preferredBuffer(ctx.alloc(), this.compressor, initialBufferSize);
     }
 

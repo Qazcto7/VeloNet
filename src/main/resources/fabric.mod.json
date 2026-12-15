@@ -7,7 +7,7 @@
   ],
   "version": "${version}",
   "name": "VeloNet",
-  "description": "An independent Fabric network stack optimization mod forked from Krypton for Minecraft 26.4, featuring ViaFabricPlus, PacketFixer 3.3.7+, e4mc, and Eunomia compatibility.",
+  "description": "An independent Fabric network stack optimization mod forked from Krypton for Minecraft 26.4, featuring native libdeflate compression, zero-copy direct-buffer AES-CFB8 encryption, and verified ViaFabricPlus 5.2.0+, Eunomia 0.3.19+, PacketFixer 3.3.7+, and e4mc compatibility.",
   "authors": [
     "Kazim"
   ],
@@ -23,12 +23,6 @@
   "icon": "assets/velonet/icon.png",
   "environment": "*",
   "entrypoints": {
-    "client": [
-      "io.github.qazcto7.velonet.mod.client.VeloNetClientInitializer"
-    ],
-    "server": [
-      "io.github.qazcto7.velonet.mod.server.VeloNetServerInitializer"
-    ],
     "main": [
       "io.github.qazcto7.velonet.mod.shared.VeloNetSharedInitializer"
     ]
