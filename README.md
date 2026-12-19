@@ -1,6 +1,6 @@
 # VeloNet ⚡
 
-**VeloNet** *(formerly known as KryptonPlus)* is an independent, unofficial fork of [Krypton](https://github.com/astei/krypton) by Andrew Steinborn (`tuxed`) for **Minecraft 26.4 (Fabric)** *(see branch `26.3` for Minecraft 26.3)*, powered by [PaperMC Velocity](https://github.com/PaperMC/Velocity) networking natives.
+**VeloNet** *(formerly known as KryptonPlus)* is an independent, unofficial fork of [Krypton](https://github.com/astei/krypton) by Andrew Steinborn (`tuxed`) for **Minecraft 26.4.1 / 26.4 (Fabric)** *(see branch `26.3` for Minecraft 26.3)*, powered by [PaperMC Velocity](https://github.com/PaperMC/Velocity) networking natives.
 
 > **Disclaimer:** VeloNet is an independent community fork and is **not affiliated with, sponsored by, or endorsed by** Andrew Steinborn (`tuxed`) or the original Krypton project.
 
@@ -23,11 +23,11 @@ VeloNet diverges significantly from upstream Krypton to provide modern mod-pack 
 - **Eunomia `0.3.19+` & Universal Cooperative Mixins:**
   - Verified zero-conflict compatibility with **Eunomia `0.3.19+26.4`** (custom payload injection, transport selection, and verified `1 MiB` S2C / `32511 B` C2S wire limits).
   - Uses cooperative `@Inject(HEAD, cancellable = true)` hooks in `Varint21FrameDecoderMixin` (with higher priority than PacketFixer's default injector to skip unnecessary off-heap `helperBuf` allocations), `CipherBaseMixin`, `Connection.setupCompression`/`setupInboundCompression`/`setupOutboundCompression`, and `Connection.createFrameEncoder` instead of destructive `@Overwrite`s, keeping vanilla bytecode intact for third-party mixins.
-- **ViaFabricPlus `5.2.0+` Pipeline Support:**
-  - Automatically reorders Netty `compress` / `decompress` handlers around `via-decoder` / `via-encoder` and maintains ViaFabricPlus's `via-flow-control` (`NoReadFlowControlHandler`) ordering on **both** combined `setupCompression` and Minecraft 26.4's split `setupInboundCompression` / `setupOutboundCompression` login calls without disconnects.
-  - Handles negative thresholds cleanly on split inbound/outbound compression calls and supports ViaFabricPlus `5.2.0`'s pre-1.17.1 `validateDecompressed` redirect (`MixinClientHandshakePacketListenerImpl`).
+- **ViaFabricPlus `5.2.1+` Pipeline Support:**
+  - Automatically reorders Netty `compress` / `decompress` handlers around `via-decoder` / `via-encoder` and maintains ViaFabricPlus's `via-flow-control` (`NoReadFlowControlHandler`) ordering on **both** combined `setupCompression` and Minecraft 26.4/26.4.1's split `setupInboundCompression` / `setupOutboundCompression` login calls without disconnects.
+  - Handles negative thresholds cleanly on split inbound/outbound compression calls and supports ViaFabricPlus `5.2.1`'s protocol `778`/`779` `SessionKeyExchange` version override (`core/connection/MixinClientHandshakePacketListenerImpl`) and pre-1.17.1 `validateDecompressed` redirect.
   - Detects ViaLegacy's `vialegacy-pre-netty-length-remover` (cached via channel attribute) and seamlessly switches to unified single-buffer framing to prevent `IndexOutOfBoundsException` on `<= 1.6.4` legacy servers.
-  - Preserves `KryptonPipelineEvent` signaling safely when Via pipeline handlers are active, preventing LAN server `NoSuchElementException` crashes alongside ViaFabricPlus `5.2.0`.
+  - Preserves `KryptonPipelineEvent` signaling safely when Via pipeline handlers are active, preventing LAN server `NoSuchElementException` crashes alongside ViaFabricPlus `5.2.1`.
 - **Minecraft 26.4 Zero-Copy Direct-Buffer Encryption & e4mc Compatibility:**
   - Optimizes vanilla `CipherBase.decipher` and `CipherBase.encipher` to operate directly on Netty direct `ByteBuf` NIO buffers via `Cipher.update(ByteBuffer, ByteBuffer)`, eliminating vanilla's permanently retained high-watermark `heapIn`/`heapOut` `byte[]` arrays and avoiding redundant heap-to-direct copies before native `libdeflate` decompression.
   - Preserves Minecraft 26.4's exact `SessionKeys` + random `IVPair` cipher instances and leaves `ServerLoginPacketListenerImpl` and `Connection.setEncryptionKey` untouched, ensuring 100% native compatibility with **e4mc** Dialtone and **ViaFabricPlus** `<= 1.6.4` pre-Netty encryption (can be toggled off with `-Dvelonet.disable-cipher-opt=true`).
@@ -44,8 +44,8 @@ VeloNet diverges significantly from upstream Krypton to provide modern mod-pack 
 - **Additional Networking Refinements:**
   - Coalesces small packets (`<= 128` bytes) into a single buffer in `MinecraftVarintPrepender` while preserving zero-copy scatter/gather writes for larger packets.
   - Preserves Minecraft 26.4's `BandwidthDebugMonitor` (F3 network graph) metrics in `Varint21FrameDecoder`.
-  - Logs real runtime diagnostics at startup (active compression backend, encryption mode, effective packet cap, Netty `maxOrder`, and detected versions of ViaFabricPlus, Eunomia, PacketFixer, and e4mc).
-  - Removes the upstream entity tracker mixin so VeloNet stays strictly focused on the networking layer with zero conflicts alongside mods like **Eunomia**, **Sodium**, **Lithium**, **SiliciumX**, **HyperBoost**, and **Debugify**.
+  - Logs real runtime diagnostics at startup (active Minecraft version, compression backend, encryption mode, effective packet cap, Netty `maxOrder`, and detected versions of ViaFabricPlus, Eunomia, PacketFixer, HyperBoost, CommonNetworking, and e4mc).
+  - Removes the upstream entity tracker mixin so VeloNet stays strictly focused on the networking layer with zero conflicts alongside mods like **Fabric API `0.170.0+26.4.1`**, **Eunomia**, **Sodium**, **Lithium**, **ScalableLux**, **SiliciumX**, **HyperBoost**, **Balm / Waystones**, **Common Networking**, and **Debugify**.
 
 ---
 
@@ -54,7 +54,7 @@ VeloNet diverges significantly from upstream Krypton to provide modern mod-pack 
 | Requirement | Details |
 | --- | --- |
 | **Mod Loader** | Fabric (`Fabric Loader >= 0.19.5`) |
-| **Minecraft** | `26.4` *(branch `26.3` for `26.3`)* |
+| **Minecraft** | `26.4.1` & `26.4` *(branch `26.3` for `26.3`)* |
 | **Java** | `Java 25+` |
 | **Dependencies** | None *(Fabric API is **not** required)* |
 | **Environment** | Client & Server *(Singleplayer, Multiplayer, Dedicated Servers)* |

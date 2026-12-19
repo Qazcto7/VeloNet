@@ -7,7 +7,7 @@
   ],
   "version": "${version}",
   "name": "VeloNet",
-  "description": "An independent Fabric network stack optimization mod forked from Krypton for Minecraft 26.4, featuring native libdeflate compression, zero-copy direct-buffer AES-CFB8 encryption, and verified ViaFabricPlus 5.2.0+, Eunomia 0.3.19+, PacketFixer 3.3.7+, and e4mc compatibility.",
+  "description": "An independent Fabric network stack optimization mod forked from Krypton for Minecraft 26.4.1 (and 26.4), featuring native libdeflate compression, zero-copy direct-buffer AES-CFB8 encryption, and verified ViaFabricPlus 5.2.1+, Eunomia 0.3.19+, PacketFixer 3.3.7+, HyperBoost, and e4mc compatibility.",
   "authors": [
     "Kazim"
   ],

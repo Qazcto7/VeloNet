@@ -24,18 +24,25 @@ public class VeloNetSharedInitializer implements ModInitializer {
         int maxPacketMiB = VeloNetCompressDecoder.getMaxUncompressedCap() / (1024 * 1024);
         String maxOrder = System.getProperty("io.netty.allocator.maxOrder", "default");
 
-        List<String> companions = new ArrayList<>(4);
+        String mcVersion = loader.getModContainer("minecraft")
+                .map(container -> container.getMetadata().getVersion().getFriendlyString())
+                .orElse("unknown");
+
+        List<String> companions = new ArrayList<>(6);
         appendIfLoaded(loader, companions, "viafabricplus", "ViaFabricPlus");
         appendIfLoaded(loader, companions, "eunomia", "Eunomia");
         appendIfLoaded(loader, companions, "packetfixer", "PacketFixer");
+        appendIfLoaded(loader, companions, "hyperboost", "HyperBoost");
+        appendIfLoaded(loader, companions, "commonnetworking", "CommonNetworking");
         if (!appendIfLoaded(loader, companions, "e4mc_minecraft", "e4mc")) {
             appendIfLoaded(loader, companions, "e4mc", "e4mc");
         }
 
         String compatSummary = companions.isEmpty() ? "none" : String.join(", ", companions);
         LOGGER.info(
-                "VeloNet initialized ({}): compression [{} / {}], encryption [{}], maxPacket={} MiB, nettyMaxOrder={}, compat=[{}]",
+                "VeloNet initialized ({} / MC {}): compression [{} / {}], encryption [{}], maxPacket={} MiB, nettyMaxOrder={}, compat=[{}]",
                 loader.getEnvironmentType(),
+                mcVersion,
                 compVariant,
                 compType,
                 cipherMode,
